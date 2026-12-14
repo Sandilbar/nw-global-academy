@@ -62,6 +62,6 @@ let driver: StorageDriver | null = null;
 export function storage(): StorageDriver {
   if (driver) return driver;
   const kind = process.env.STORAGE_DRIVER || (process.env.NETLIFY ? "netlify-blobs" : "local");
-  driver = kind === "netlify-blobs" ? new NetlifyBlobsDriver() : new LocalDriver(path.resolve(process.env.STORAGE_DIR || "storage"));
+  driver = kind === "netlify-blobs" ? new NetlifyBlobsDriver() : new LocalDriver(path.resolve(/*turbopackIgnore: true*/ process.env.STORAGE_DIR || "storage"));
   return driver;
 }
