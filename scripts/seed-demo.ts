@@ -9,7 +9,7 @@ import { createHmac, randomBytes } from "node:crypto";
 import { and, eq, inArray, like } from "drizzle-orm";
 import { connect, schema as s } from "./lib/db";
 
-const url = process.env.DATABASE_URL || process.env.NETLIFY_DATABASE_URL || "";
+const url = process.env.DATABASE_URL || process.env.NETLIFY_DB_URL || process.env.NETLIFY_DATABASE_URL || "";
 if (!/@(localhost|127\.0\.0\.1)[:/]/.test(url) && process.env.ALLOW_DEMO_SEED !== "1") {
   console.error("Refusing to seed demo data into a non-local database. Set ALLOW_DEMO_SEED=1 to override.");
   process.exit(1);
