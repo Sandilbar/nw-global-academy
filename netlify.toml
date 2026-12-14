@@ -1,0 +1,9 @@
+# Netlify builds Next.js with its official runtime (OpenNext adapter) automatically:
+# SSR pages, Server Actions, Route Handlers and the proxy run as Netlify Functions.
+[build]
+  command = "npm run db:migrate && npm run db:seed && npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
+  STORAGE_DRIVER = "netlify-blobs"
