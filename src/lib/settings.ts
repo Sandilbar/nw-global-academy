@@ -9,7 +9,12 @@ export { SETTINGS_DEFAULTS, whatsappLink, type SiteSettings } from "./settings-d
 export const getSettings = cache(async (): Promise<SiteSettings> => {
   const rows = await db.select().from(websiteSettings);
   const out: Record<string, unknown> = { ...SETTINGS_DEFAULTS };
-  for (const r of rows) if (r.key in SETTINGS_DEFAULTS) out[r.key] = r.value;
+  // coerce to the default's type (drizzle jsonb may JSON.parse numeric-looking strings)
+  for (const r of rows) {
+    if (!(r.key in SETTINGS_DEFAULTS)) continue;
+    const def = SETTINGS_DEFAULTS[r.key as keyof SiteSettings];
+    out[r.key] = typeof def === "string" ? String(r.value ?? "") : typeof def === "number" ? Number(r.value) : typeof def === "boolean" ? r.value === true || r.value === "true" : r.value;
+  }
   return out as SiteSettings;
 });
 

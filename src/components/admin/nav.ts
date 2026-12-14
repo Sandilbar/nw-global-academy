@@ -22,8 +22,6 @@ export const ADMIN_NAV: NavGroup[] = [
     label: "Pembelajaran",
     items: [
       { label: "Course & Materi", href: "/admin/courses", perm: "learning.manage", icon: "BookOpen" },
-      { label: "Lessons", href: "/admin/lessons", perm: "learning.manage", icon: "FileText" },
-      { label: "Resources", href: "/admin/resources", perm: "learning.manage", icon: "Paperclip" },
       { label: "Tugas", href: "/admin/assignments", perm: "assignments.manage", icon: "ClipboardList" },
       { label: "Pengumpulan", href: "/admin/submissions", perm: "submissions.review", icon: "Inbox" },
       { label: "Kuis & Assessment", href: "/admin/assessments", perm: "assessments.manage", icon: "ListChecks" },

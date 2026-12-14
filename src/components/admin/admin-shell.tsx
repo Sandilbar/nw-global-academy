@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import * as Icons from "lucide-react";
 import { LogOut, Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -18,7 +18,11 @@ type Props = {
 export function AdminShell({ user, unread, logoutAction, children }: Props) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
-  useEffect(() => setOpen(false), [pathname]);
+  const [prevPath, setPrevPath] = useState(pathname);
+  if (prevPath !== pathname) {
+    setPrevPath(pathname);
+    setOpen(false);
+  }
   const perms = new Set(user.permissions);
   const groups = ADMIN_NAV.map((g) => ({ ...g, items: g.items.filter((i) => perms.has(i.perm)) })).filter((g) => g.items.length);
 
