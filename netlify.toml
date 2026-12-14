@@ -7,3 +7,6 @@
 [build.environment]
   NODE_VERSION = "22"
   STORAGE_DRIVER = "netlify-blobs"
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
