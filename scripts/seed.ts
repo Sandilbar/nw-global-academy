@@ -437,6 +437,8 @@ async function main() {
     if (n === 0) {
       const { createSuperAdmin } = await import("./create-admin");
       await createSuperAdmin(process.env.ADMIN_EMAIL, process.env.ADMIN_NAME || "Super Admin", process.env.ADMIN_PASSWORD);
+      // bootstrap password came from an env var: force a change on first login
+      await sql`update users set must_change_password = true where lower(email) = ${process.env.ADMIN_EMAIL.toLowerCase()}`;
     }
   }
 }
