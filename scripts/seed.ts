@@ -8,6 +8,7 @@
  */
 import { and, eq, inArray } from "drizzle-orm";
 import { connect, schema as s } from "./lib/db";
+import { seedStarterContent } from "./starter-content";
 import { ALL_PERMISSIONS, PERMISSIONS, SYSTEM_ROLES } from "../src/lib/auth/permissions";
 import { SETTINGS_DEFAULTS } from "../src/lib/settings-defaults";
 
@@ -481,6 +482,7 @@ async function main() {
   await seedCategories();
   await seedFaqs();
   await seedArticles();
+  await seedStarterContent(db);
   if (process.env.ADMIN_EMAIL && process.env.ADMIN_PASSWORD) {
     const [{ n }] = await sql`select count(*)::int as n from user_roles ur join roles r on r.id = ur.role_id where r.key = 'super_admin'`;
     if (n === 0) {
