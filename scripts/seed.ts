@@ -6,7 +6,7 @@
  * NOT seeded on purpose: students, tokens, schedules, grades, testimonials, news, prices
  * (prices on the old page may be outdated → "Hubungi kami"; see docs/CONTENT-NOTES.md).
  */
-import { eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { connect, schema as s } from "./lib/db";
 import { ALL_PERMISSIONS, PERMISSIONS, SYSTEM_ROLES } from "../src/lib/auth/permissions";
 import { SETTINGS_DEFAULTS } from "../src/lib/settings-defaults";
@@ -34,34 +34,39 @@ async function seedRbac() {
   console.log("✔ roles & permissions");
 }
 
+const NAV: [string, string, string][] = [
+  ["header", "Beranda", "/"],
+  ["header", "Tentang Kami", "/about"],
+  ["header", "Program", "/programs"],
+  ["header", "Tutor", "/about#tutors"],
+  ["header", "Artikel", "/resources"],
+  ["header", "Berita", "/news"],
+  ["header", "Kontak", "/contact"],
+  ["footer_explore", "Tentang Kami", "/about"],
+  ["footer_explore", "Program", "/programs"],
+  ["footer_explore", "Artikel & Tips", "/resources"],
+  ["footer_explore", "Berita & Kegiatan", "/news"],
+  ["footer_explore", "Kontak", "/contact"],
+  ["footer_explore", "Portal Siswa", "/student/login"],
+];
+
 async function seedSettings() {
   for (const [key, value] of Object.entries(SETTINGS_DEFAULTS)) {
     await db.insert(s.websiteSettings).values({ key, value }).onConflictDoNothing();
   }
   const [{ n }] = await sql`select count(*)::int as n from navigation_items`;
   if (n === 0) {
-    const nav: [string, string, string][] = [
-      ["header", "Home", "/"],
-      ["header", "About Us", "/about"],
-      ["header", "Programs", "/programs"],
-      ["header", "Learning Experience", "/#learning-experience"],
-      ["header", "Our Tutors", "/about#tutors"],
-      ["header", "News & Insights", "/news"],
-      ["header", "Contact", "/contact"],
-      ["footer_explore", "Tentang Kami", "/about"],
-      ["footer_explore", "Learning Resources", "/resources"],
-      ["footer_explore", "News & Activities", "/news"],
-      ["footer_explore", "Kontak", "/contact"],
-      ["footer_explore", "Student Portal", "/student/login"],
-    ];
-    await db.insert(s.navigationItems).values(nav.map(([location, label, href], i) => ({ location, label, href, sortOrder: i })));
+    await db.insert(s.navigationItems).values(NAV.map(([location, label, href], i) => ({ location, label, href, sortOrder: i })));
   }
   console.log("✔ settings & navigation");
 }
 
 type Sec = { key: string; type: string; eyebrow?: string; title?: string; subtitle?: string; body?: string; imageUrl?: string; data?: Record<string, unknown> };
 
+const PAGE_DEFS: { key: string; title: string; sections: Sec[] }[] = [];
+
 async function seedPage(key: string, title: string, seoDescription: string, sections: Sec[]) {
+  PAGE_DEFS.push({ key, title, sections });
   let [page] = await db.select().from(s.pages).where(eq(s.pages.key, key));
   if (!page) [page] = await db.insert(s.pages).values({ key, title, seoDescription }).returning();
   for (const [i, sec] of sections.entries()) {
@@ -79,76 +84,73 @@ async function seedPages() {
     {
       key: "hero",
       type: "hero",
-      eyebrow: "NW Global English Academy",
-      title: "Your English Journey Starts Here.",
-      subtitle: "Build confidence, master communication, and unlock global opportunities with NW Global English Academy.",
+      eyebrow: "Kursus Bahasa Inggris · Mangkutana",
+      title: "Belajar bahasa Inggris dengan percaya diri.",
+      subtitle: "Kelas kecil maksimal 5 siswa, tutor lulusan universitas di Eropa, dan materi yang tersusun per level — untuk anak, remaja, hingga persiapan TOEFL & IELTS.",
       imageUrl: "/images/brand/hero-tutor.jpg",
       data: {
-        primaryCta: { label: "Explore Our Programs", href: "/programs" },
-        secondaryCta: { label: "Join Our Academy", href: wa("Halo NW Global English Academy, saya ingin mendaftar.") },
-        badges: ["Small class · maks. 5 siswa", "Tutor lulusan universitas Eropa", "Sertifikat di setiap level"],
+        primaryCta: { label: "Lihat Program", href: "/programs" },
+        secondaryCta: { label: "Konsultasi Gratis", href: wa("Halo NW Global English Academy, saya ingin konsultasi program.") },
+        badges: ["Maks. 5 siswa per kelas", "Tutor lulusan Eropa", "Sertifikat tiap level"],
         imageCaption: "Tutor NW Global English Academy",
       },
     },
     {
       key: "highlights",
       type: "highlights",
-      eyebrow: "Why NW Global",
-      title: "Belajar lebih fokus, berkembang lebih terarah",
-      subtitle: "Pendekatan belajar yang dirancang agar setiap siswa mendapat perhatian dan kemajuan yang nyata.",
+      eyebrow: "Kenapa NW Global",
+      title: "Belajar lebih fokus, hasil lebih terasa",
+      subtitle: "Empat hal yang membuat belajar di NW Global berbeda.",
       data: {
         items: [
-          { icon: "Users", title: "Small Class", text: "Maksimal 5 siswa per kelas agar setiap siswa mendapat perhatian personal dan lebih banyak kesempatan berlatih." },
-          { icon: "GraduationCap", title: "Experienced Tutors", text: "Tutor dengan pengalaman studi magister di universitas Eropa melalui beasiswa internasional." },
-          { icon: "BookOpenCheck", title: "Structured Learning", text: "Materi berjenjang per level dengan buku, worksheet, dan target belajar yang jelas." },
-          { icon: "TrendingUp", title: "Learning Progress", text: "Evaluasi berkala dan laporan perkembangan agar kemajuan siswa terpantau." },
-          { icon: "Globe2", title: "International Insight", text: "Wawasan studi lanjut, beasiswa, dan pengalaman global langsung dari tutor." },
+          { icon: "Users", title: "Kelas kecil", text: "Maksimal 5 siswa, jadi setiap siswa diperhatikan dan punya banyak waktu untuk berlatih bicara." },
+          { icon: "GraduationCap", title: "Tutor berpengalaman", text: "Tutor menempuh S2 di universitas Eropa lewat beasiswa internasional." },
+          { icon: "BookOpenCheck", title: "Materi terstruktur", text: "Buku, worksheet, dan target belajar yang jelas di setiap level." },
+          { icon: "TrendingUp", title: "Progres terpantau", text: "Evaluasi berkala, laporan perkembangan, dan sertifikat di akhir level." },
         ],
       },
     },
     {
       key: "about",
       type: "about",
-      eyebrow: "About NW Global English",
+      eyebrow: "Tentang Kami",
       title: "Lembaga bahasa Inggris dengan perspektif global",
       body: "<p>NW Global English Academy adalah lembaga kursus bahasa Inggris yang berfokus pada pembelajaran terstruktur dalam kelas kecil. Kami membantu anak-anak, remaja, hingga peserta persiapan tes internasional membangun kepercayaan diri berbahasa Inggris dan membuka peluang global.</p>",
       imageUrl: "/images/brand/hero-tutor.jpg",
       data: {
         points: ["Kelas kecil maksimal 5 siswa", "Materi terstruktur per level", "Evaluasi & sertifikat kelulusan", "Mentoring studi lanjut & beasiswa"],
-        cta: { label: "Tentang kami", href: "/about" },
+        cta: { label: "Kenali kami lebih dekat", href: "/about" },
       },
     },
-    { key: "programs", type: "programs", eyebrow: "Our Programs", title: "Pilih program sesuai kebutuhanmu", subtitle: "Semua program sudah termasuk materi belajar, evaluasi perkembangan, dan sertifikat kelulusan." },
+    { key: "programs", type: "programs", eyebrow: "Program", title: "Pilih program sesuai usia dan tujuan", subtitle: "Semua program sudah termasuk materi belajar, evaluasi perkembangan, dan sertifikat kelulusan." },
     {
       key: "experience",
       type: "features",
-      eyebrow: "Learning Experience",
-      title: "Pengalaman belajar yang personal dan terarah",
-      subtitle: "Setiap pertemuan dirancang agar siswa aktif berbicara, memahami, dan berkembang.",
+      eyebrow: "Cara Mendaftar",
+      title: "Mulai belajar dalam 4 langkah",
+      subtitle: "Prosesnya sederhana. Kami bantu dari konsultasi sampai siswa siap belajar.",
       data: {
-        anchor: "learning-experience",
+        anchor: "cara-mendaftar",
         items: [
-          { icon: "Users", title: "Small Class", text: "Kelas kecil membuat suasana belajar lebih nyaman dan interaktif." },
-          { icon: "MessagesSquare", title: "Interactive Learning", text: "Diskusi, permainan, dan praktik percakapan di setiap pertemuan." },
-          { icon: "Library", title: "Structured Materials", text: "Course book, worksheet, dan materi digital yang tersusun per level." },
-          { icon: "ClipboardCheck", title: "Regular Assessment", text: "Evaluasi berkala untuk mengukur pemahaman dan kemajuan." },
-          { icon: "HeartHandshake", title: "Tutor Guidance", text: "Tutor mendampingi dan memberi umpan balik secara personal." },
-          { icon: "LineChart", title: "Progress Report", text: "Laporan perkembangan belajar dan sertifikat di akhir level." },
+          { icon: "MessageCircle", title: "1. Konsultasi gratis", text: "Chat WhatsApp untuk menceritakan usia, kebutuhan, dan tujuan belajar." },
+          { icon: "ClipboardCheck", title: "2. Tes penempatan", text: "Tes singkat untuk menentukan level yang paling sesuai." },
+          { icon: "Users", title: "3. Belajar di kelas kecil", text: "Siswa belajar aktif bersama tutor, maksimal 5 orang per kelas." },
+          { icon: "Award", title: "4. Evaluasi & sertifikat", text: "Laporan perkembangan berkala dan sertifikat di akhir level." },
         ],
       },
     },
-    { key: "tutors", type: "tutors", eyebrow: "Meet Our Tutors", title: "Belajar bersama tutor berpengalaman internasional", subtitle: "Tutor kami menempuh studi magister di Eropa melalui beasiswa dan siap berbagi pengalaman globalnya." },
-    { key: "resources", type: "resources", eyebrow: "Learning Resources", title: "Belajar gratis bersama NW Global", subtitle: "Tips vocabulary, grammar, speaking, hingga persiapan IELTS & TOEFL.", data: { limit: 3 } },
-    { key: "news", type: "news", eyebrow: "News & Insights", title: "Kabar terbaru dari NW Global", subtitle: "Kegiatan, pengumuman, dan insight seputar belajar bahasa Inggris.", data: { limit: 3 } },
-    { key: "testimonials", type: "testimonials", eyebrow: "Testimonials", title: "Cerita siswa NW Global", subtitle: "Pengalaman belajar dari siswa dan orang tua." },
+    { key: "tutors", type: "tutors", eyebrow: "Tutor Kami", title: "Belajar bersama tutor berpengalaman internasional", subtitle: "Tutor kami menempuh studi magister di Eropa melalui beasiswa dan siap berbagi pengalamannya." },
+    { key: "resources", type: "resources", eyebrow: "Artikel & Tips", title: "Tips belajar bahasa Inggris gratis", subtitle: "Vocabulary, grammar, speaking, hingga persiapan IELTS & TOEFL dari tutor kami.", data: { limit: 3 } },
+    { key: "news", type: "news", eyebrow: "Berita", title: "Kabar terbaru dari NW Global", subtitle: "Kegiatan, pengumuman, dan insight seputar belajar bahasa Inggris.", data: { limit: 3 } },
+    { key: "testimonials", type: "testimonials", eyebrow: "Testimoni", title: "Cerita siswa NW Global", subtitle: "Pengalaman belajar dari siswa dan orang tua." },
     { key: "faq", type: "faq", eyebrow: "FAQ", title: "Pertanyaan yang sering diajukan", subtitle: "Belum menemukan jawabannya? Hubungi kami melalui WhatsApp.", data: { limit: 8 } },
     {
       key: "cta",
       type: "cta",
-      title: "Ready to Expand Your World?",
+      title: "Siap mulai belajar?",
       subtitle: "Konsultasikan kebutuhan belajar Anda atau putra-putri Anda. Tutor kami akan membantu menentukan program dan level yang tepat.",
       data: {
-        primaryCta: { label: "Chat via WhatsApp", href: wa("Halo NW Global English Academy, saya ingin konsultasi program.") },
+        primaryCta: { label: "Konsultasi via WhatsApp", href: wa("Halo NW Global English Academy, saya ingin konsultasi program.") },
         secondaryCta: { label: "Lihat program", href: "/programs" },
       },
     },
@@ -158,8 +160,8 @@ async function seedPages() {
     {
       key: "intro",
       type: "page_intro",
-      eyebrow: "About Us",
-      title: "Learn English. Expand Your World.",
+      eyebrow: "Tentang Kami",
+      title: "Membuka peluang global lewat bahasa Inggris",
       subtitle: "Kami percaya kemampuan berbahasa Inggris adalah jembatan menuju peluang pendidikan dan karier global.",
       imageUrl: "/images/brand/hero-tutor.jpg",
     },
@@ -195,7 +197,7 @@ async function seedPages() {
       title: "Keunggulan kami",
       data: {
         items: [
-          { icon: "Users", title: "Small Class", text: "Maksimal 5 siswa per kelas." },
+          { icon: "Users", title: "Kelas Kecil", text: "Maksimal 5 siswa per kelas." },
           { icon: "GraduationCap", title: "Tutor Berpengalaman", text: "Lulusan magister universitas Eropa dengan beasiswa internasional." },
           { icon: "Award", title: "Sertifikat", text: "Sertifikat kelulusan dan laporan perkembangan di setiap level." },
           { icon: "Globe2", title: "Wawasan Global", text: "Mentoring studi lanjut dan beasiswa." },
@@ -208,28 +210,47 @@ async function seedPages() {
       title: "Metode pembelajaran",
       data: {
         items: [
-          { icon: "MessagesSquare", title: "Communicative", text: "Fokus pada praktik berbicara dan mendengar dalam konteks sehari-hari." },
-          { icon: "Gamepad2", title: "Fun Learning", text: "Lagu, permainan, dan cerita untuk kelas anak." },
-          { icon: "Target", title: "Goal-oriented", text: "Target belajar jelas per level dan per pertemuan." },
-          { icon: "ClipboardCheck", title: "Assessment", text: "Evaluasi berkala dan ujian akhir level." },
+          { icon: "MessagesSquare", title: "Komunikatif", text: "Fokus pada praktik berbicara dan mendengar dalam konteks sehari-hari." },
+          { icon: "Gamepad2", title: "Menyenangkan", text: "Lagu, permainan, dan cerita untuk kelas anak." },
+          { icon: "Target", title: "Target Jelas", text: "Target belajar jelas per level dan per pertemuan." },
+          { icon: "ClipboardCheck", title: "Evaluasi Berkala", text: "Evaluasi berkala dan ujian akhir level." },
         ],
       },
     },
     { key: "tutors", type: "tutors", title: "Profil pengajar", subtitle: "Tutor profesional dengan pengalaman pendidikan internasional.", data: { anchor: "tutors" } },
     { key: "gallery", type: "gallery", title: "Galeri kegiatan", subtitle: "Dokumentasi kegiatan belajar di NW Global English Academy." },
+    {
+      key: "cta",
+      type: "cta",
+      title: "Ingin belajar bersama kami?",
+      subtitle: "Ceritakan kebutuhan belajar Anda atau putra-putri Anda. Konsultasi gratis, tanpa kewajiban mendaftar.",
+      data: {
+        primaryCta: { label: "Konsultasi via WhatsApp", href: wa("Halo NW Global English Academy, saya ingin konsultasi program.") },
+        secondaryCta: { label: "Lihat program", href: "/programs" },
+      },
+    },
   ]);
 
   await seedPage("contact", "Kontak", "Hubungi NW Global English Academy: alamat, WhatsApp, dan formulir pertanyaan.", [
-    { key: "intro", type: "page_intro", eyebrow: "Contact", title: "Mari berdiskusi tentang rencana belajarmu", subtitle: "Konsultasi gratis untuk menentukan program dan level yang tepat. Kami akan membalas secepatnya." },
+    { key: "intro", type: "page_intro", eyebrow: "Kontak", title: "Mari berdiskusi tentang rencana belajarmu", subtitle: "Konsultasi gratis untuk menentukan program dan level yang tepat. Kami akan membalas secepatnya." },
   ]);
   await seedPage("programs", "Program", "Program kursus bahasa Inggris NW Global English Academy: Kindergarten, Elementary, Teens, TOEFL & IELTS.", [
-    { key: "intro", type: "page_intro", eyebrow: "Our Programs", title: "Program belajar untuk setiap tahap", subtitle: "Dari anak usia dini hingga persiapan tes internasional — semua dalam kelas kecil yang fokus." },
+    { key: "intro", type: "page_intro", eyebrow: "Program", title: "Program belajar untuk setiap tahap", subtitle: "Dari anak usia dini hingga persiapan tes internasional — semua dalam kelas kecil yang fokus." },
+    {
+      key: "cta",
+      type: "cta",
+      title: "Bingung memilih program?",
+      subtitle: "Tutor kami akan membantu menentukan program dan level yang paling sesuai lewat konsultasi gratis.",
+      data: {
+        primaryCta: { label: "Konsultasi via WhatsApp", href: wa("Halo NW Global English Academy, saya ingin konsultasi program.") },
+      },
+    },
   ]);
-  await seedPage("resources", "Learning Resources", "Artikel dan tips gratis belajar bahasa Inggris: vocabulary, grammar, speaking, IELTS, TOEFL, beasiswa.", [
-    { key: "intro", type: "page_intro", eyebrow: "Learning Resources", title: "Sumber belajar bahasa Inggris gratis", subtitle: "Tips praktis dari tutor NW Global untuk belajar mandiri." },
+  await seedPage("resources", "Artikel & Tips", "Artikel dan tips gratis belajar bahasa Inggris: vocabulary, grammar, speaking, IELTS, TOEFL, beasiswa.", [
+    { key: "intro", type: "page_intro", eyebrow: "Artikel & Tips", title: "Sumber belajar bahasa Inggris gratis", subtitle: "Tips praktis dari tutor NW Global untuk belajar mandiri." },
   ]);
-  await seedPage("news", "News & Activities", "Kegiatan, pengumuman, dan kabar terbaru NW Global English Academy.", [
-    { key: "intro", type: "page_intro", eyebrow: "News & Activities", title: "Kabar dari NW Global", subtitle: "Kegiatan kelas, event, workshop, dan pengumuman lembaga." },
+  await seedPage("news", "Berita & Kegiatan", "Kegiatan, pengumuman, dan kabar terbaru NW Global English Academy.", [
+    { key: "intro", type: "page_intro", eyebrow: "Berita & Kegiatan", title: "Kabar dari NW Global", subtitle: "Kegiatan kelas, event, workshop, dan pengumuman lembaga." },
   ]);
   console.log("✔ pages & sections");
 }
@@ -423,10 +444,38 @@ async function seedArticles() {
   console.log("✔ starter learning resources");
 }
 
+const CONTENT_VERSION = 3;
+/** Brings default website copy & navigation to CONTENT_VERSION once per database (overwrites the seeded sections). */
+async function upgradeContent() {
+  const [row] = await db.select().from(s.websiteSettings).where(eq(s.websiteSettings.key, "contentVersion"));
+  if (row && Number(row.value) >= CONTENT_VERSION) return;
+  for (const def of PAGE_DEFS) {
+    const [page] = await db.select().from(s.pages).where(eq(s.pages.key, def.key));
+    if (!page) continue;
+    await db.update(s.pages).set({ title: def.title }).where(eq(s.pages.id, page.id));
+    for (const [i, sec] of def.sections.entries()) {
+      const exists = await db.select({ id: s.pageSections.id }).from(s.pageSections).where(and(eq(s.pageSections.pageId, page.id), eq(s.pageSections.key, sec.key)));
+      if (!exists.length) {
+        await db.insert(s.pageSections).values({ pageId: page.id, sortOrder: i, enabled: true, data: {}, ...sec });
+        continue;
+      }
+      await db
+        .update(s.pageSections)
+        .set({ type: sec.type, eyebrow: sec.eyebrow ?? null, title: sec.title ?? null, subtitle: sec.subtitle ?? null, body: sec.body ?? null, imageUrl: sec.imageUrl ?? null, data: sec.data ?? {} })
+        .where(and(eq(s.pageSections.pageId, page.id), eq(s.pageSections.key, sec.key)));
+    }
+  }
+  await db.delete(s.navigationItems).where(inArray(s.navigationItems.location, ["header", "footer_explore"]));
+  await db.insert(s.navigationItems).values(NAV.map(([location, label, href], i) => ({ location, label, href, sortOrder: i })));
+  await db.insert(s.websiteSettings).values({ key: "contentVersion", value: CONTENT_VERSION }).onConflictDoUpdate({ target: s.websiteSettings.key, set: { value: CONTENT_VERSION } });
+  console.log(`✔ website copy upgraded to v${CONTENT_VERSION}`);
+}
+
 async function main() {
   await seedRbac();
   await seedSettings();
   await seedPages();
+  await upgradeContent();
   await seedPrograms();
   await seedTutors();
   await seedCategories();

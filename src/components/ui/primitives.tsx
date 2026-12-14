@@ -132,9 +132,9 @@ export function Td({ children, className, colSpan }: { children?: React.ReactNod
 }
 
 /** Link-based pagination preserving other query params. */
-export function Pagination({ page, perPage, total, basePath, params = {} }: { page: number; perPage: number; total: number; basePath: string; params?: Record<string, string | undefined> }) {
+export function Pagination({ page, perPage, total, basePath, params = {}, unit = "data" }: { page: number; perPage: number; total: number; basePath: string; params?: Record<string, string | undefined>; unit?: string }) {
   const pages = Math.max(1, Math.ceil(total / perPage));
-  if (pages <= 1) return <p className="px-4 py-3 text-sm text-muted">{total} data</p>;
+  if (pages <= 1) return <p className="px-4 py-3 text-sm text-muted">{total} {unit}</p>;
   const href = (p: number) => {
     const q = new URLSearchParams();
     for (const [k, v] of Object.entries(params)) if (v) q.set(k, v);
@@ -145,7 +145,7 @@ export function Pagination({ page, perPage, total, basePath, params = {} }: { pa
   return (
     <nav className="flex flex-wrap items-center justify-between gap-3 px-4 py-3" aria-label="Pagination">
       <p className="text-sm text-muted">
-        Halaman {page} dari {pages} · {total} data
+        Halaman {page} dari {pages} · {total} {unit}
       </p>
       <div className="flex gap-2">
         {page > 1 ? (

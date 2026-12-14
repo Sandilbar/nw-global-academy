@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, CalendarDays, Clock } from "lucide-react";
+import { ArrowUpRight, BookOpen, CalendarDays, Clock } from "lucide-react";
 import { formatDate } from "@/lib/utils";
 import type { TutorCertification, TutorEducation, SocialLink } from "@/db/schema";
 import { CmsImage } from "./cms-image";
@@ -34,7 +34,10 @@ export function ArticleCard({ a, base }: { a: ArticleCardData; base: "/resources
         {a.thumbnailUrl ? (
           <CmsImage src={a.thumbnailUrl} alt="" fill sizes="(min-width:1024px) 33vw, 100vw" className="object-cover transition duration-700 group-hover:scale-105" />
         ) : (
-          <span className="absolute inset-0 grid place-items-center p-6 text-center font-display text-lg font-bold text-white/90">{a.categoryName ?? "NW Global"}</span>
+          <span className="absolute inset-0 flex flex-col justify-between bg-[radial-gradient(120%_80%_at_100%_0%,rgb(212_166_74/0.28),transparent_60%)] p-6 text-white">
+            <BookOpen className="size-8 text-gold-300" aria-hidden />
+            <span className="font-display text-2xl font-bold">{a.categoryName ?? "NW Global"}</span>
+          </span>
         )}
       </Link>
       <div className="mt-5 flex items-center gap-3 text-xs text-muted">

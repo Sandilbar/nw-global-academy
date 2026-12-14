@@ -45,10 +45,10 @@ export function SiteHeader({ nav, logoUrl, siteName, enrollHref }: { nav: NavIte
           </span>
         </Link>
         <nav aria-label="Navigasi utama" className="hidden flex-1 justify-center xl:flex">
-          <ul className="flex items-center gap-1">
+          <ul className="flex items-center gap-0.5">
             {nav.map((i) => (
               <li key={i.id}>
-                <Link href={i.href} {...linkProps(i)} aria-current={active(i.href) ? "page" : undefined} className={cn("relative rounded-full px-3.5 py-2 text-[0.9rem] font-medium text-navy-800/80 transition hover:text-navy-900", active(i.href) && "text-navy-900 after:absolute after:inset-x-3.5 after:-bottom-0.5 after:h-0.5 after:rounded-full after:bg-gold-500")}>
+                <Link href={i.href} {...linkProps(i)} aria-current={active(i.href) ? "page" : undefined} className={cn("relative rounded-full px-3 py-2 text-[0.9rem] font-medium whitespace-nowrap text-navy-800/80 transition hover:text-navy-900", active(i.href) && "text-navy-900 after:absolute after:inset-x-3 after:-bottom-0.5 after:h-0.5 after:rounded-full after:bg-gold-500")}>
                   {i.label}
                 </Link>
               </li>
@@ -56,8 +56,8 @@ export function SiteHeader({ nav, logoUrl, siteName, enrollHref }: { nav: NavIte
           </ul>
         </nav>
         <div className="ml-auto hidden items-center gap-2 sm:flex">
-          <Link href="/student/login" className="inline-flex h-10 items-center rounded-full border border-line-strong bg-white px-4 text-sm font-semibold text-navy-800 transition hover:border-navy-800">Student Portal</Link>
-          <a href={enrollHref} target="_blank" rel="noopener noreferrer" className="inline-flex h-10 items-center rounded-full bg-navy-900 px-5 text-sm font-semibold text-white shadow-soft transition hover:bg-navy-800">Enroll Now</a>
+          <Link href="/student/login" className="inline-flex h-10 items-center rounded-full border border-line-strong bg-white px-4 text-sm font-semibold whitespace-nowrap text-navy-800 transition hover:border-navy-800">Portal Siswa</Link>
+          <a href={enrollHref} target="_blank" rel="noopener noreferrer" className="inline-flex h-10 items-center rounded-full bg-navy-900 px-5 text-sm font-semibold whitespace-nowrap text-white shadow-soft transition hover:bg-navy-800">Daftar Sekarang</a>
         </div>
         <button onClick={() => setOpen(true)} className="ml-auto grid size-11 place-items-center rounded-full text-navy-900 hover:bg-sky-50 sm:ml-0 xl:hidden" aria-label="Buka menu" aria-expanded={open}>
           <Menu className="size-6" />
@@ -81,8 +81,8 @@ export function SiteHeader({ nav, logoUrl, siteName, enrollHref }: { nav: NavIte
               ))}
             </nav>
             <div className="grid gap-2 border-t border-line p-5">
-              <Link href="/student/login" className="inline-flex h-12 items-center justify-center rounded-full border border-line-strong font-semibold text-navy-800">Student Portal</Link>
-              <a href={enrollHref} target="_blank" rel="noopener noreferrer" className="inline-flex h-12 items-center justify-center rounded-full bg-navy-900 font-semibold text-white">Enroll / Contact Us</a>
+              <Link href="/student/login" className="inline-flex h-12 items-center justify-center rounded-full border border-line-strong font-semibold text-navy-800">Portal Siswa</Link>
+              <a href={enrollHref} target="_blank" rel="noopener noreferrer" className="inline-flex h-12 items-center justify-center rounded-full bg-navy-900 font-semibold text-white">Daftar / Konsultasi</a>
             </div>
           </div>
         </div>

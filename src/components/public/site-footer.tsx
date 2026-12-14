@@ -65,7 +65,7 @@ export function SiteFooter({ s, explore, programs }: { s: SiteSettings; explore:
 
 export function WhatsAppFloat({ href }: { href: string }) {
   return (
-    <a href={href} target="_blank" rel="noopener noreferrer" aria-label="Chat WhatsApp" className="fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-30 grid size-14 place-items-center rounded-full bg-[#25D366] text-white shadow-lift transition hover:scale-105 sm:right-6 sm:bottom-6">
+    <a href={href} target="_blank" rel="noopener noreferrer" aria-label="Chat WhatsApp" className="fixed right-4 bottom-[max(5rem,env(safe-area-inset-bottom))] z-30 grid size-14 place-items-center rounded-full bg-[#25D366] text-white shadow-lift transition hover:scale-105 sm:right-6 sm:bottom-20">
       <WhatsAppIcon className="size-7" />
     </a>
   );

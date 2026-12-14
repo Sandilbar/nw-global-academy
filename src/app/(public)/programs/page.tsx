@@ -8,7 +8,7 @@ import { EmptyState } from "@/components/ui/primitives";
 
 export async function generateMetadata() {
   const { page } = await getPageData("programs");
-  return buildMetadata({ title: page?.seoTitle || "Programs", description: page?.seoDescription, path: "/programs" });
+  return buildMetadata({ title: page?.seoTitle || "Program", description: page?.seoDescription, path: "/programs" });
 }
 
 export default async function Programs() {
@@ -16,7 +16,7 @@ export default async function Programs() {
   const intro = sections.find((x) => x.type === "page_intro");
   return (
     <>
-      <PageIntro eyebrow={intro?.eyebrow ?? "Our Programs"} title={intro?.title ?? "Program"} subtitle={intro?.subtitle} />
+      <PageIntro eyebrow={intro?.eyebrow ?? "Program"} title={intro?.title ?? "Program"} subtitle={intro?.subtitle} />
       <Container className="py-16 lg:py-24">
         {progs.length ? <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">{progs.map((p, i) => <ProgramCard key={p.id} p={p} index={i} />)}</div> : <EmptyState title="Program belum tersedia" />}
       </Container>

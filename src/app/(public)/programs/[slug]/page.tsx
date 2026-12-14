@@ -41,18 +41,18 @@ export default async function ProgramDetail({ params }: P) {
       <JsonLd data={{ "@context": "https://schema.org", "@type": "Course", name: p.name, description: p.shortDescription, provider: { "@type": "EducationalOrganization", name: s.siteName, url: absoluteUrl("/") } }} />
       {faq.length > 0 && <JsonLd data={faqJsonLd(faq.map((f) => ({ question: f.q, answer: f.a })))} />}
       <PageIntro eyebrow={p.category} title={p.name} subtitle={p.tagline}>
-        <Breadcrumbs className="mb-8" items={[{ label: "Beranda", href: "/" }, { label: "Programs", href: "/programs" }, { label: p.name }]} />
+        <Breadcrumbs className="mb-8" items={[{ label: "Beranda", href: "/" }, { label: "Program", href: "/programs" }, { label: p.name }]} />
       </PageIntro>
       <Container className="grid gap-12 py-16 lg:grid-cols-[1fr_22rem] lg:py-20">
         <div className="min-w-0 space-y-10">
           {p.imageUrl && <div className="relative aspect-[16/9] overflow-hidden rounded-3xl"><CmsImage src={p.imageUrl} alt={p.name} fill sizes="(min-width:1024px) 60vw, 100vw" className="object-cover" /></div>}
           <section>
-            <Eyebrow>Program overview</Eyebrow>
+            <Eyebrow>Tentang program</Eyebrow>
             <Prose html={p.description} className="mt-5" />
           </section>
           {p.learningOutcomes.length > 0 && (
             <section className="border-t border-line pt-10">
-              <h2 className="font-display text-2xl font-bold text-navy-900">Learning outcomes</h2>
+              <h2 className="font-display text-2xl font-bold text-navy-900">Yang akan dipelajari</h2>
               <ul className="mt-5 grid gap-3 sm:grid-cols-2">{p.learningOutcomes.map((o) => <li key={o} className="flex gap-3"><Check className="mt-0.5 size-5 shrink-0 text-gold-600" />{o}</li>)}</ul>
             </section>
           )}

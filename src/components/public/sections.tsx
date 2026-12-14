@@ -60,9 +60,9 @@ export async function renderSection(sec: PageSection, s: SiteSettings, first: bo
                 {q && <CtaButton c={q} variant="secondary" s={s} />}
               </div>
               {strArr(d.badges).length > 0 && (
-                <ul className="mt-10 grid gap-3 border-t border-line pt-6 text-sm text-navy-800 sm:grid-cols-3">
+                <ul className="mt-10 flex flex-wrap gap-x-7 gap-y-3 border-t border-line pt-6 text-sm font-medium text-navy-800">
                   {strArr(d.badges).map((b) => (
-                    <li key={b} className="flex items-start gap-2"><Check className="mt-0.5 size-4 shrink-0 text-gold-600" />{b}</li>
+                    <li key={b} className="flex items-center gap-2 whitespace-nowrap"><Check className="size-4 shrink-0 text-gold-600" />{b}</li>
                   ))}
                 </ul>
               )}
@@ -92,7 +92,7 @@ export async function renderSection(sec: PageSection, s: SiteSettings, first: bo
             <SectionHeader eyebrow={sec.eyebrow} title={sec.title} subtitle={sec.subtitle} tone={dark ? "dark" : "light"} />
             <ul className={cn("mt-14 flex flex-wrap justify-center gap-4")}>
               {items.map((it, i) => (
-                <li key={i} className={cn("w-full rounded-3xl border p-8 sm:w-[calc(50%-0.5rem)]", items.length % 3 === 0 ? "lg:w-[calc(33.333%-0.7rem)]" : "lg:w-[calc(25%-0.75rem)] xl:w-[calc(20%-0.8rem)]", dark ? "border-white/10 bg-white/[0.03]" : "border-line bg-paper")}>
+                <li key={i} className={cn("w-full rounded-3xl border p-8 sm:w-[calc(50%-0.5rem)]", items.length % 3 === 0 ? "lg:w-[calc(33.333%-0.7rem)]" : items.length % 4 === 0 ? "lg:w-[calc(25%-0.75rem)]" : "lg:w-[calc(25%-0.75rem)] xl:w-[calc(20%-0.8rem)]", dark ? "border-white/10 bg-white/[0.03]" : "border-line bg-paper")}>
                   <CmsIcon name={it.icon} className={cn("size-8", dark ? "text-gold-300" : "text-royal-600")} />
                   <h3 className={cn("mt-6 font-display text-lg font-bold", dark ? "text-white" : "text-navy-900")}>{it.title}</h3>
                   {it.text && <p className={cn("mt-2 text-sm leading-relaxed", dark ? "text-white/65" : "text-muted")}>{it.text}</p>}

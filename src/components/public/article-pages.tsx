@@ -64,7 +64,7 @@ export async function ArticleList({ type, searchParams }: { type: ArticleType; s
         ) : (
           <EmptyState className="mt-10" title={q || active ? "Tidak ada artikel yang cocok" : "Belum ada artikel"} description={q || active ? "Coba kata kunci atau kategori lain." : "Konten akan segera hadir."} />
         )}
-        <div className="mt-12"><Pagination page={page} perPage={perPage} total={total} basePath={base} params={{ q, category: active?.slug }} /></div>
+        <div className="mt-12"><Pagination page={page} perPage={perPage} total={total} basePath={base} params={{ q, category: active?.slug }} unit={base === "/news" ? "berita" : "artikel"} /></div>
       </Container>
     </>
   );
